@@ -4,7 +4,7 @@
    opens and plays sounds without internet after the first visit.
    If you change any file later, bump CACHE_NAME (v1 -> v2).
    ========================================================== */
-const CACHE_NAME = 'bcb-v16';
+const CACHE_NAME = 'bcb-v17';
 
 const PRECACHE = [
   './',

@@ -1135,3 +1135,13 @@ justify-items: stretch;
 .fx-nav-scrim, .fx-nav-panel { transition: opacity 0.2s linear; }
 .fx-nav-panel, .fx-nav.open .fx-nav-panel { translate: 0 -50%; }
 }
+
+/* ---------- Short phones: keep the bottom buttons above the Home / Studio / Audio bar ----------
+   The big picture and the clock shrink only when the screen is too short to fit them; on taller
+   phones nothing changes, and desktop / tablet (600px and up) is untouched. */
+@media (max-width: 599px) {
+  [data-screen="break"] .frame img { max-height: clamp(110px, calc(100dvh - 480px), 44dvh); }
+  [data-screen="start"] .frame img { max-height: clamp(110px, calc(100dvh - 500px), 44dvh); }
+  .dial { width: min(76vw, 300px, max(190px, calc(100dvh - 455px))); }
+  [data-theme="amber"] .scene-candle { width: clamp(118px, calc((100dvh - 545px) * 0.8), min(60vw, 240px)); }
+}
