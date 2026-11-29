@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<!--
+  Break Control Babes
+  index.html = the structure (what is on screen).
+  style.css  = the look (themes, glass, animations).
+  script.js  = the behaviour (timer, sounds, themes).
+-->
+<html lang="en" data-theme="amber">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Break Control Babes</title>
+  <meta name="theme-color" content="#2B0B0D">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- PWA: lets you install the app from the browser menu -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Fonts: editorial serif for the title, geometric sans for everything else -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fx.css">
+  <style>
+    /* Phones: let the title shrink so the Tutorial + Theme chips don't squeeze it onto three lines */
+    @media (max-width: 430px) {
+      .topbar { gap: 8px; }
+      .brand { font-size: clamp(1.15rem, 5.4vw, 1.4rem); min-width: 0; }
+      .topbar-actions { flex: none; gap: 6px; }
+    }
+  </style>
+
+  <!-- Lucide thin-line icons (loaded before script.js because of defer order) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="fx.js" defer></script>
+</head>
+<body>
+
+  <!-- Layered background: photo -> veil -> theme light effect -> glow orbs -> theme particles -->
+  <div class="ambient" aria-hidden="true">
+    <div class="bg-photo"></div>
+    <div class="bg-veil"></div>
+    <div class="bg-fx"></div>
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <canvas id="motes" hidden></canvas>
+  </div>
+
+  <!-- Soft ring + dot trail that follows the mouse (never drawn on touch screens) -->
+  <canvas id="cursorFx" aria-hidden="true"></canvas>
+
+  <div class="app">
+
+    <!-- Top bar: title on the left, Theme dropdown on the right -->
+    <header class="topbar">
+      <h1 class="brand">Break Control Babes</h1>
+      <div class="topbar-actions">
+      <button id="tutorialBtn" class="chip" type="button" aria-haspopup="dialog" aria-controls="tutModal" aria-label="Open tutorial">
+        <i data-lucide="circle-help"></i>
+        <span>Tutorial</span>
+      </button>
+      <div class="theme">
+        <button id="themeBtn" class="chip" type="button" aria-haspopup="menu" aria-expanded="false">
+          <i data-lucide="palette"></i>
+          <span>Theme</span>
+          <i data-lucide="chevron-down" class="chev"></i>
+        </button>
+        <ul id="themeMenu" class="menu" role="menu"></ul>
+      </div>
+      </div>
+    </header>
+
+    <!-- All screens live in the same spot and fade/slide between each other -->
+    <main class="stage">
+
+      <!-- HOME (first screen) -->
+      <section class="screen is-active" data-screen="home">
+        <div class="card hero">
+          <h2 class="hero-title">Break Control Babes</h2>
+          <p class="hero-copy">This is for the people who are so absorbed in work that they forget to take a break sometimes, and are too lazy to set a timer again and again. Set it once, and until you end your session you won't have to set it manually every time.</p>
+          <div class="perks-label">Perks</div>
+          <ul class="perks">
+            <li><i data-lucide="bell-ring"></i><span>You get a notification for every break.</span></li>
+            <li><i data-lucide="palette"></i><span>Change themes according to your taste.</span></li>
+          </ul>
+          <button id="homeStartBtn" class="btn primary wide" type="button">
+            <i data-lucide="timer"></i><span>Open Studio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- START -->
+      <section class="screen" data-screen="start" inert>
+        <div class="card">
+          <div class="frame">
+            <img id="imgPenguin" alt="Penguin waving hello" decoding="async">
+          </div>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Interval (minutes)</span>
+              <input id="intervalInput" type="number" inputmode="decimal" min="0.01" step="any" value="20">
+            </label>
+            <label class="field">
+              <span>Session length (minutes)</span>
+              <input id="sessionInput" type="number" inputmode="decimal" min="1" step="any" placeholder="Open-ended">
+            </label>
+            <label class="field field-span">
+              <span>Break duration (minutes)</span>
+              <input id="breakInput" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Open-ended">
+            </label>
+          </div>
+
+          <button id="startBtn" class="btn primary wide" type="button">
+            <i data-lucide="play"></i><span>Start Session</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ACTIVE -->
+      <section class="screen" data-screen="active" inert>
+        <div class="card center">
+          <div class="dial" id="dial" data-running="true">
+            <svg viewBox="0 0 260 260" class="ring" aria-hidden="true">
+              <circle class="ring-outer" cx="130" cy="130" r="129"></circle>
+              <circle class="ring-ticks" cx="130" cy="130" r="124"></circle>
+              <circle class="ring-track" cx="130" cy="130" r="112"></circle>
+              <g class="ring-roman"><text x="130.0" y="30.0">XII</text><text x="180.0" y="43.4">I</text><text x="216.6" y="80.0">II</text><text x="230.0" y="130.0">III</text><text x="216.6" y="180.0">IIII</text><text x="180.0" y="216.6">V</text><text x="130.0" y="230.0">VI</text><text x="80.0" y="216.6">VII</text><text x="43.4" y="180.0">VIII</text><text x="30.0" y="130.0">IX</text><text x="43.4" y="80.0">X</text><text x="80.0" y="43.4">XI</text></g>
+              <circle class="ring-prog" id="ringProg" cx="130" cy="130" r="112" transform="rotate(-90 130 130)"></circle>
+            </svg>
+            <div class="dial-center">
+              <!-- Midnight Hourglass scene: sand drains as the interval runs -->
+              <svg class="scene scene-hourglass" viewBox="0 0 100 150" aria-hidden="true">
+                <defs>
+                  <clipPath id="glassClip"><path d="M24 10H76C85 10 84 44 70 58C60 66 54 70 54 75C54 80 60 84 70 92C84 106 85 140 76 140H24C15 140 16 106 30 92C40 84 46 80 46 75C46 70 40 66 30 58C16 44 15 10 24 10Z"/></clipPath>
+                  <clipPath id="topHalf"><rect x="0" y="0" width="100" height="75"/></clipPath>
+                  <clipPath id="bottomHalf"><rect x="0" y="75" width="100" height="80"/></clipPath>
+                </defs>
+                <g clip-path="url(#glassClip)">
+                  <g clip-path="url(#topHalf)"><rect id="sandTop" class="sand" x="0" y="14" width="100" height="62"/></g>
+                  <g clip-path="url(#bottomHalf)"><rect id="sandBottom" class="sand" x="0" y="82" width="100" height="60"/></g>
+                </g>
+                <line class="sand-stream" x1="50" y1="74" x2="50" y2="138"/>
+                <path class="glass" d="M24 10H76C85 10 84 44 70 58C60 66 54 70 54 75C54 80 60 84 70 92C84 106 85 140 76 140H24C15 140 16 106 30 92C40 84 46 80 46 75C46 70 40 66 30 58C16 44 15 10 24 10Z"/>
+                <ellipse class="glass-cap" cx="50" cy="10" rx="27" ry="3.5" fill="none"/>
+                <ellipse class="glass-cap" cx="50" cy="140" rx="27" ry="3.5" fill="none"/><g class="star-dots"><circle cx="34" cy="28" r=".9"/><circle cx="62" cy="22" r=".7"/><circle cx="44" cy="44" r=".7"/><circle cx="70" cy="36" r=".9"/><circle cx="32" cy="112" r=".8"/><circle cx="66" cy="104" r=".7"/><circle cx="58" cy="124" r=".9"/></g>
+              </svg>
+              <div id="timeText" class="time" role="timer" aria-live="off">20:00</div>
+              <div id="phaseText" class="caption">Focus</div>
+              <!-- Candlelight Amber scene: the candle burns down as the interval runs -->
+              <svg class="scene scene-candle" viewBox="0 0 200 250" aria-hidden="true">
+                <defs>
+                  <linearGradient id="waxG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#7A3D1C"/>
+                    <stop offset="0.32" stop-color="#F0B27A"/>
+                    <stop offset="0.62" stop-color="#D98A4C"/>
+                    <stop offset="1" stop-color="#6B3318"/>
+                  </linearGradient>
+                  <radialGradient id="glowG">
+                    <stop offset="0" stop-color="#FFCF8A" stop-opacity="0.5"/>
+                    <stop offset="1" stop-color="#FFCF8A" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="flameG" cx="0.5" cy="0.8" r="0.7">
+                    <stop offset="0" stop-color="#FFF6D6"/>
+                    <stop offset="0.5" stop-color="#FFC766"/>
+                    <stop offset="1" stop-color="#FF8A2A"/>
+                  </radialGradient>
+                  <clipPath id="candleClip"><rect x="-40" y="-60" width="280" height="274"/></clipPath>
+                </defs>
+                <g clip-path="url(#candleClip)">
+                  <g id="candleGroup" class="candle-move">
+                    <circle class="glow" cx="100" cy="56" r="95" fill="url(#glowG)"/>
+                    <rect x="62" y="86" width="27" height="260" rx="13" fill="url(#waxG)"/><rect x="86.5" y="86" width="27" height="260" rx="13" fill="url(#waxG)"/><rect x="111" y="86" width="27" height="260" rx="13" fill="url(#waxG)"/>
+                    <ellipse cx="100" cy="86" rx="38" ry="7" fill="#F6C892"/>
+                    <path d="M68 88v22a4 4 0 0 0 8 0V88z" fill="#F6C892"/>
+                    <path d="M112 90v34a4 4 0 0 0 8 0V90z" fill="#F6C892"/>
+                    <path d="M90 92v14a3.5 3.5 0 0 0 7 0V92z" fill="#F6C892"/>
+                    <rect x="99" y="66" width="2" height="20" rx="1" fill="#2A1A12"/><path d="M98 108C84 124 112 138 96 156C82 172 108 186 98 214" fill="none" stroke="#5E8C5A" stroke-width="1.6" stroke-linecap="round"/><circle cx="91" cy="128" r="5.5" fill="#E8743B"/><circle cx="91" cy="128" r="3" fill="none" stroke="#FFD9A0" stroke-width=".8"/><circle cx="106" cy="176" r="6" fill="#E8743B"/><circle cx="106" cy="176" r="3.4" fill="none" stroke="#FFD9A0" stroke-width=".8"/><circle cx="104" cy="146" r="2" fill="#FFF3E0"/><circle cx="90" cy="196" r="2" fill="#FFF3E0"/>
+                    <g class="flame"><path d="M100 30C113 47 113 62 100 68C87 62 87 47 100 30Z" fill="url(#flameG)"/></g>
+                  </g>
+                </g>
+                <path class="sparkle" style="animation-delay:0s" transform="translate(26 70)" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z"/><path class="sparkle" style="animation-delay:0.8s" transform="translate(176 56)" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z"/><path class="sparkle" style="animation-delay:1.6s" transform="translate(16 150)" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z"/><path class="sparkle" style="animation-delay:2.2s" transform="translate(186 128)" d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z"/><ellipse cx="100" cy="218" rx="64" ry="9" fill="#3A1517" stroke="rgba(254,215,184,0.3)"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="pauseBtn" class="btn soft" type="button"><i data-lucide="pause"></i><span>Pause</span></button>
+            <button id="resetBtn" class="btn soft" type="button"><i data-lucide="rotate-ccw"></i><span>Reset</span></button>
+          </div>
+
+          <button id="endSessionBtn" class="btn ghost wide" type="button">
+            <i data-lucide="square"></i><span>End Session</span>
+          </button>
+
+          <div class="hydration">
+            <i data-lucide="droplets"></i>
+            <span class="water-text">0 glasses of water</span>
+            <button id="waterPlus" class="btn mini" type="button" aria-label="Log one glass of water">+1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BREAK -->
+      <section class="screen" data-screen="break" inert>
+        <div class="card center">
+          <div class="frame">
+            <img id="imgHydrate" alt="Stay hydrated, drink water" decoding="async">
+          </div>
+          <h2 class="break-title">On break — come back soon babygurl</h2>
+          <div id="breakBadge" class="break-badge" hidden><i data-lucide="hourglass"></i><span id="breakLeft">00:00 left</span></div>
+          <p class="water-text muted">0 glasses of water</p>
+          <div class="controls">
+            <button id="breakWaterBtn" class="btn soft" type="button"><i data-lucide="droplets"></i><span>Log water</span></button>
+            <button id="endBreakBtn" class="btn primary" type="button"><i data-lucide="check"></i><span>End Break</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BYE / WRAP-UP -->
+      <section class="screen" data-screen="bye" inert>
+        <div class="card center">
+          <div class="frame">
+            <img id="imgBye" alt="Bye bye, goodbye" decoding="async">
+          </div>
+          <h2 class="serif-title">Session complete</h2>
+          <div class="stats">
+            <div class="stat"><span class="stat-label">Focus time</span><strong id="sumFocus">0 sec</strong></div>
+            <div class="stat"><span class="stat-label">Water logged</span><strong id="sumWater">0 glasses</strong></div>
+          </div>
+          <button id="backBtn" class="btn primary wide" type="button">
+            <i data-lucide="arrow-left"></i><span>Back to Studio</span>
+          </button>
+          <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+        </div>
+      </section>
+
+      <!-- AUDIO & SETTINGS -->
+      <section class="screen" data-screen="settings" inert>
+        <div class="card">
+          <h2 class="serif-title left">Break sound</h2>
+          <p class="muted small">Plays on a loop when a break starts, then goes quiet after 30 seconds.</p>
+          <div id="soundList" class="sound-list" role="radiogroup" aria-label="Break alert sound"></div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <div>
+              <div class="row-title">Ambient motion</div>
+              <div class="muted small">Drifting orbs and dust particles</div>
+            </div>
+            <button id="motionToggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Ambient motion"><span></span></button>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="row-title">Break notifications</div>
+              <div id="notifyHint" class="muted small">A notice appears if the break starts while you are in another app.</div>
+            </div>
+            <button id="notifyToggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Break notifications"><span></span></button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Bottom glass dock -->
+  <nav id="dock" class="dock" aria-label="Main">
+    <button class="dock-btn is-active" type="button" data-dock="home"><i data-lucide="house"></i><span>Home</span></button>
+    <button class="dock-btn" type="button" data-dock="studio"><i data-lucide="timer"></i><span>Studio</span></button>
+    <button class="dock-btn" type="button" data-dock="settings"><i data-lucide="sliders-horizontal"></i><span>Audio</span></button>
+  </nav>
+
+  <!-- TUTORIAL MODAL: blocks fade and pop in as you scroll -->
+  <div id="tutModal" class="tut-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <div class="tut-scrim" data-tut-close></div>
+    <div class="tut-sheet" tabindex="0">
+      <div class="tut-top" style="top:-24px;margin:-24px -22px 0;padding:24px 22px 12px;background:color-mix(in srgb, var(--bg-a) 80%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)">
+        <div class="tut-badge-title"><i data-lucide="circle-help"></i><h2 id="tutTitle">Tutorial</h2></div>
+        <button id="tutClose" class="chip icon-only" type="button" aria-label="Close tutorial"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="tut-stream">
+        <section class="tut-step">
+          <div class="tut-step-head"><span class="tut-num">01</span><h3>Set it once</h3></div>
+          <ul class="tut-points">
+            <li><span class="tut-tag">Interval</span>how long you focus before each break.</li>
+            <li><span class="tut-tag">Session length</span>optional. Leave it blank to keep going until you end the session.</li>
+            <li><span class="tut-tag">Break duration</span>optional. Leave it blank for a break that lasts until you tap End Break.</li>
+          </ul>
+        </section>
+
+        <section class="tut-step">
+          <div class="tut-step-head"><span class="tut-num">02</span><h3>While you focus</h3></div>
+          <ul class="tut-points">
+            <li><span class="tut-tag">Pause / Resume</span>stops and restarts the clock.</li>
+            <li><span class="tut-tag">Reset</span>restarts the current interval; your session keeps going.</li>
+            <li><span class="tut-tag">+1</span>logs a glass of water. End Session wraps everything up.</li>
+          </ul>
+        </section>
+
+        <section class="tut-step">
+          <div class="tut-step-head"><span class="tut-num">03</span><h3>Breaks</h3></div>
+          <ul class="tut-points">
+            <li>Your break sound plays for up to 30 seconds, and you get a notification if the app is in the background.</li>
+            <li>With a break duration, a gentle chime plays when time is up and the next focus interval starts by itself.</li>
+            <li>With no duration, the break stays open until you tap <code>End Break</code>.</li>
+          </ul>
+        </section>
+
+        <section class="tut-step">
+          <div class="tut-step-head"><span class="tut-num">04</span><h3>Keyboard shortcuts</h3></div>
+          <ul class="tut-points">
+            <li><code>Space</code> pause or resume</li>
+            <li><code>R</code> reset the interval</li>
+            <li><code>W</code> log a glass of water</li>
+            <li><code>Esc</code> close menus and this tutorial</li>
+            <li>Shortcuts stay quiet while you type in a field.</li>
+          </ul>
+        </section>
+
+        <section class="tut-step">
+          <div class="tut-step-head"><span class="tut-num">05</span><h3>Make it yours</h3></div>
+          <ul class="tut-points">
+            <li>Pick a look from <span class="tut-tag">Theme</span> at the top right.</li>
+            <li>Choose your break sound and notifications in <span class="tut-tag">Audio</span>.</li>
+            <li>Scroll or swipe past a page edge to glide to the next page.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,1137 @@
+/* ==========================================================
+Break Control Babes - style.css  (the look; fx.css adds the extra effects)
+
+ 1. Base + variables      2. Themes & scenic backgrounds
+ 3. Ambient effects       4. Layout + top bar
+ 5. Cards + buttons       6. Screens + vertical page glide (+ card entrance)
+ 6b. Tutorial modal       7. Timer dial
+ 8. Settings + dock       9. Theme scenes inside the dial
+10. Home screen          11. Responsive + reduced motion (the ONLY reduced-motion block)
+========================================================== */
+
+/* ---------- 1. Base ---------- */
+:root {
+--ease: cubic-bezier(0.16, 1, 0.3, 1);
+--t: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+--font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+--font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+--font-tut: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
+--glide: 800ms; /* page glide length (milliseconds): script.js and fx.js read this too */
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html { background: var(--bg-a); }
+
+body {
+margin: 0;
+min-height: 100dvh;
+font-family: var(--font-sans);
+color: var(--text);
+background: var(--bg-a);
+-webkit-font-smoothing: antialiased;
+overflow-x: hidden;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+i[data-lucide], svg.lucide { width: 20px; height: 20px; stroke-width: 1.5; flex: none; }
+
+/* ---------- 2. Themes & Scenic Backgrounds ---------- */
+[data-theme="rose"] {
+--bg: linear-gradient(160deg, #4B0F1E 0%, #8E2B44 100%);
+--bg-img: url('./assets/red%20velvet.jpg');
+--bg-veil: linear-gradient(180deg, rgba(42, 8, 18, 0.56) 0%, rgba(75, 15, 30, 0.68) 100%);
+--bg-a: #380B17;
+--glass: rgba(88, 22, 40, 0.44);
+--border: rgba(247, 214, 220, 0.24);
+--text: #FCE4E9;
+--muted: rgba(252, 228, 233, 0.78);
+--accent: #E06380;
+--accent-ink: #FFF5F7;
+--field: rgba(54, 10, 22, 0.52);
+--orb-a: #CC5671;
+--orb-b: #F7D6DC;
+--orb-opacity: 0.24;
+--deco: 0;
+--shadow: rgba(20, 3, 8, 0.48);
+}
+
+[data-theme="amber"] {
+--bg: linear-gradient(160deg, #2B0B0D 0%, #59171B 100%);
+--bg-img: url('./assets/candle%20light.jpg');
+--bg-veil: linear-gradient(180deg, rgba(22, 8, 6, 0.48) 0%, rgba(43, 11, 13, 0.62) 100%);
+--bg-a: #1C0907;
+--glass: rgba(54, 18, 15, 0.44);
+--border: rgba(254, 215, 184, 0.22);
+--text: #FFE3CA;
+--muted: rgba(255, 227, 202, 0.78);
+--accent: #F0AC68;
+--accent-ink: #240908;
+--field: rgba(34, 10, 9, 0.54);
+--orb-a: #F2B15C;
+--orb-b: #E07A3C;
+--orb-opacity: 0.22;
+--deco: 0;
+--shadow: rgba(10, 2, 3, 0.52);
+}
+
+[data-theme="midnight"] {
+--bg: #05070A;
+--bg-img: url('./assets/midnight.jpg');
+--bg-veil: linear-gradient(180deg, rgba(4, 9, 18, 0.52) 0%, rgba(5, 12, 24, 0.66) 100%);
+--bg-a: #05070A;
+--glass: rgba(11, 20, 34, 0.48);
+--border: rgba(56, 189, 248, 0.26);
+--text: #DCF1FD;
+--muted: rgba(220, 241, 253, 0.74);
+--accent: #38BDF8;
+--accent-ink: #021018;
+--field: rgba(4, 10, 18, 0.58);
+--orb-a: #38BDF8;
+--orb-b: #1E5F8C;
+--orb-opacity: 0.16;
+--deco: 1;
+--shadow: rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="cream"] {
+--bg: linear-gradient(135deg, #FFCDCD 0%, #5C70A4 100%);
+--bg-img: url('./assets/creamy%20skyfall.jpg');
+--bg-veil: linear-gradient(180deg, rgba(255, 244, 246, 0.42) 0%, rgba(232, 238, 252, 0.54) 100%);
+--bg-a: #E8DCE8;
+--glass: rgba(255, 255, 255, 0.46);
+--border: rgba(255, 255, 255, 0.76);
+--text: #1A2438;
+--muted: rgba(26, 36, 56, 0.76);
+--accent: #34457A;
+--accent-ink: #FFFFFF;
+--field: rgba(255, 255, 255, 0.58);
+--orb-a: #FFFFFF;
+--orb-b: #FFB3B3;
+--orb-opacity: 0.32;
+--deco: 0;
+--shadow: rgba(40, 55, 100, 0.22);
+}
+
+/* ---------- 3. Background & Theme-Specific Atmospheric Effects ---------- */
+.ambient {
+position: fixed;
+inset: 0;
+z-index: 0;
+background: var(--bg);
+overflow: hidden;
+pointer-events: none;
+}
+
+.bg-photo {
+position: absolute;
+inset: -4%;
+background-image: var(--bg-img);
+background-size: cover;
+background-position: center;
+will-change: transform, filter;
+transition: background-image 0.5s ease, translate 0.8s var(--ease);
+translate: 0 calc(var(--fx-world, 0) * -0.06px); /* fx.js sets --fx-world: a little depth when pages glide */
+}
+body.no-motion .bg-photo { translate: none; }
+
+.bg-veil {
+position: absolute;
+inset: 0;
+background: var(--bg-veil);
+}
+
+.bg-fx {
+position: absolute;
+inset: 0;
+pointer-events: none;
+}
+
+/* Candlelight Amber: gentle floating star-balloon sway + warm golden pulse */
+[data-theme="amber"] .bg-photo {
+animation: amberSway 14s ease-in-out infinite alternate;
+}
+[data-theme="amber"] .bg-fx {
+background: radial-gradient(circle at 52% 28%, rgba(255, 204, 112, 0.22), transparent 55%);
+animation: amberPulse 5.5s ease-in-out infinite alternate;
+}
+@keyframes amberSway {
+0%   { transform: scale(1.03) translate(0, 0) rotate(0deg); }
+50%  { transform: scale(1.05) translate(-6px, -8px) rotate(-0.4deg); }
+100% { transform: scale(1.03) translate(5px, -4px) rotate(0.35deg); }
+}
+@keyframes amberPulse {
+0%   { opacity: 0.45; }
+100% { opacity: 1; }
+}
+
+/* Velvet Rose: warm streetlamps & string lights turning on/off softly */
+[data-theme="rose"] .bg-fx {
+background:
+radial-gradient(circle at 24% 62%, rgba(255, 168, 120, 0.34), transparent 34%),
+radial-gradient(circle at 58% 36%, rgba(255, 190, 150, 0.26), transparent 42%),
+radial-gradient(circle at 74% 72%, rgba(255, 150, 130, 0.28), transparent 36%);
+animation: velvetLamps 4.8s ease-in-out infinite alternate;
+}
+@keyframes velvetLamps {
+0%   { opacity: 0.2; filter: brightness(0.9); }
+45%  { opacity: 0.95; filter: brightness(1.15); }
+70%  { opacity: 0.45; }
+100% { opacity: 1; filter: brightness(1.2); }
+}
+
+/* Midnight Hourglass: blue lantern jars pulsing on & off in subtle motion */
+[data-theme="midnight"] .bg-photo {
+animation: midnightDrift 18s ease-in-out infinite alternate;
+}
+[data-theme="midnight"] .bg-fx {
+background:
+radial-gradient(circle at 62% 26%, rgba(56, 189, 248, 0.34), transparent 32%),
+radial-gradient(circle at 86% 62%, rgba(56, 189, 248, 0.32), transparent 34%),
+radial-gradient(circle at 28% 68%, rgba(56, 189, 248, 0.22), transparent 36%);
+animation: midnightLanterns 5.2s ease-in-out infinite alternate;
+}
+@keyframes midnightDrift {
+0%   { transform: scale(1.03) translate(0, 0); }
+100% { transform: scale(1.06) translate(0, -10px); }
+}
+@keyframes midnightLanterns {
+0%   { opacity: 0.22; }
+50%  { opacity: 0.92; }
+100% { opacity: 0.38; }
+}
+
+/* Cream Skyfall: gentle sunlit sky shimmer (paired with sakura petals on #motes) */
+[data-theme="cream"] .bg-photo {
+animation: creamBreeze 20s ease-in-out infinite alternate;
+}
+@keyframes creamBreeze {
+0%   { transform: scale(1.03) translate(0, 0); }
+100% { transform: scale(1.05) translate(-8px, -6px); }
+}
+
+.orb {
+position: absolute;
+border-radius: 50%;
+filter: blur(60px);
+opacity: var(--orb-opacity);
+will-change: transform;
+}
+.orb-1 { width: 300px; height: 300px; background: var(--orb-a); top: -70px; left: -90px; animation: drift1 26s ease-in-out infinite alternate; }
+.orb-2 { width: 340px; height: 340px; background: var(--orb-b); bottom: -110px; right: -120px; animation: drift2 32s ease-in-out infinite alternate; }
+.orb-3 { width: 220px; height: 220px; background: var(--orb-a); top: 42%; left: 52%; animation: drift3 38s ease-in-out infinite alternate; }
+
+@keyframes drift1 { to { transform: translate(120px, 160px) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-130px, -120px) scale(0.9); } }
+@keyframes drift3 { to { transform: translate(-150px, 90px) scale(1.2); } }
+
+body.no-motion .orb,
+body.no-motion .bg-photo,
+body.no-motion .bg-fx { animation: none; }
+
+#motes { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+#cursorFx {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 90;
+pointer-events: none;
+}
+
+/* ---------- 4. Layout + top bar ---------- */
+.app {
+position: relative;
+z-index: 1;
+max-width: 460px;
+margin: 0 auto;
+min-height: 100dvh;
+padding: calc(env(safe-area-inset-top) + 18px) 16px 0;
+/* Pages parked above/below or gliding away must not add scroll height (phantom scrolling) */
+overflow-y: clip;
+}
+
+.topbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 0 4px 18px;
+}
+
+.brand {
+margin: 0;
+font-family: var(--font-serif);
+font-weight: 600;
+font-size: 1.6rem;
+letter-spacing: 0.01em;
+line-height: 1.05;
+transition: opacity var(--t);
+}
+body[data-screen="home"] .brand { opacity: 0; pointer-events: none; }
+
+.topbar-actions {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-left: auto;
+}
+
+.theme { position: relative; }
+
+.chip {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+height: 40px;
+padding: 0 13px;
+border-radius: 999px;
+background: var(--glass);
+border: 1px solid var(--border);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+font-size: 0.85rem;
+font-weight: 600;
+transition: transform var(--t), background var(--t), border-color var(--t);
+}
+.chip:active { transform: scale(0.96); }
+.chip .chev { width: 16px; height: 16px; transition: transform var(--t); }
+.chip[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.chip.icon-only { width: 38px; height: 38px; padding: 0; justify-content: center; }
+
+@media (max-width: 390px) {
+#tutorialBtn span { display: none; }
+#tutorialBtn { width: 40px; padding: 0; justify-content: center; }
+}
+
+.menu {
+position: absolute;
+right: 0;
+top: calc(100% + 8px);
+z-index: 30;
+min-width: 220px;
+margin: 0;
+padding: 6px;
+list-style: none;
+background: var(--glass);
+border: 1px solid var(--border);
+border-radius: 20px;
+backdrop-filter: blur(22px);
+-webkit-backdrop-filter: blur(22px);
+box-shadow: 0 18px 40px var(--shadow);
+opacity: 0;
+visibility: hidden;
+transform: translateY(-6px) scale(0.97);
+transform-origin: top right;
+transition: opacity var(--t), transform var(--t), visibility 0s linear 0.25s;
+}
+.menu.open {
+opacity: 1;
+visibility: visible;
+transform: none;
+transition: opacity var(--t), transform var(--t), visibility 0s;
+}
+.menu button {
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+padding: 11px 12px;
+background: none;
+border: 0;
+border-radius: 14px;
+font-size: 0.9rem;
+font-weight: 500;
+text-align: left;
+transition: background var(--t);
+}
+.menu button:hover, .menu button:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
+.menu .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); flex: none; }
+.menu .check { margin-left: auto; opacity: 0; }
+.menu button[aria-checked="true"] .check { opacity: 1; }
+
+/* ---------- 5. Cards + buttons ---------- */
+.card {
+position: relative;
+display: flex;
+flex-direction: column;
+gap: 18px;
+padding: 20px;
+background: var(--glass);
+border: 1px solid var(--border);
+border-radius: 28px;
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+box-shadow: 0 20px 50px var(--shadow);
+}
+.card.center { align-items: center; text-align: center; }
+.card.center > .btn.wide { align-self: stretch; }
+
+.frame {
+width: 100%;
+display: grid;
+place-items: center;
+border-radius: 22px;
+overflow: hidden;
+border: 1px solid var(--border);
+background: rgba(0, 0, 0, 0.18);
+}
+.frame img { width: 100%; height: auto; max-height: 44dvh; object-fit: contain; display: block; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.82rem; margin: 0; line-height: 1.5; }
+
+.serif-title {
+margin: 0;
+font-family: var(--font-serif);
+font-weight: 600;
+font-size: 1.9rem;
+line-height: 1.1;
+}
+.serif-title.left { text-align: left; font-size: 1.7rem; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-span { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 7px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.field input {
+width: 100%;
+height: 50px;
+padding: 0 14px;
+background: var(--field);
+border: 1px solid var(--border);
+border-radius: 16px;
+color: var(--text);
+font-size: 16px;
+font-weight: 600;
+font-variant-numeric: tabular-nums;
+text-transform: none;
+letter-spacing: 0;
+outline: none;
+transition: border-color var(--t), box-shadow var(--t);
+}
+.field input::placeholder { color: var(--muted); font-weight: 500; font-size: 0.88rem; }
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 9px;
+height: 52px;
+padding: 0 20px;
+border: 1px solid transparent;
+border-radius: 18px;
+font-size: 0.95rem;
+font-weight: 600;
+letter-spacing: 0.01em;
+transition: transform var(--t), background var(--t), box-shadow var(--t), border-color var(--t);
+}
+.btn:active { transform: scale(0.97); }
+.btn.wide { width: 100%; }
+.btn.primary {
+background: var(--accent);
+color: var(--accent-ink);
+box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.btn.soft { background: rgba(255, 255, 255, 0.12); border-color: var(--border); }
+.btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn.mini { height: 38px; padding: 0 16px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 6. Screens: stacked, gliding vertically ----------
+   fx.js parks every waiting screen above/below the visible one (--fy). `translate` carries the
+   glide, so the tilt that fx.js writes to `transform` never fights it. Waiting screens are taken
+   out of the layout flow (position: absolute), so a screen that is leaving or parked never makes
+   the document taller: that phantom height is what swallowed the first scroll. */
+.stage {
+position: relative;
+display: grid;
+padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.screen {
+grid-area: 1 / 1;
+align-self: start;
+position: absolute;
+inset: 0 0 auto 0;
+visibility: hidden;
+pointer-events: none;
+max-height: 0;
+overflow: hidden;
+translate: 0 var(--fy, 0px);
+transition:
+translate var(--glide) var(--ease),
+transform 0.45s var(--ease),               /* eases the tilt out after the screen leaves */
+visibility 0s linear var(--glide);         /* stays visible for the whole glide */
+}
+.screen.is-active {
+position: relative;
+inset: auto;
+visibility: visible;
+pointer-events: auto;
+max-height: 3000px;
+overflow: visible;
+transition: translate var(--glide) var(--ease), visibility 0s;
+}
+/* The screen that just left keeps its size while it glides away (script.js adds/removes this) */
+.screen.is-leaving { max-height: 3000px; overflow: visible; }
+
+/* Card entrance: fade, de-blur and settle (the vertical glide is on .screen above) */
+.screen > .card {
+opacity: 0;
+transform: scale(0.96);
+filter: blur(10px);
+transition:
+opacity 0.35s var(--ease),
+transform 0.35s var(--ease),
+filter 0.35s var(--ease);
+}
+.screen.is-active > .card {
+opacity: 1;
+transform: none;
+filter: none;
+transition:
+opacity 0.55s var(--ease),
+transform 0.6s var(--ease),
+filter 0.5s var(--ease);
+}
+
+/* Content inside the card rises in one piece at a time */
+.screen.is-active > .card > *:not(.hero-title) {
+animation: rise 0.6s var(--ease) backwards;
+animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+}
+.card > *:nth-child(1) { --i: 0; }
+.card > *:nth-child(2) { --i: 1; }
+.card > *:nth-child(3) { --i: 2; }
+.card > *:nth-child(4) { --i: 3; }
+.card > *:nth-child(5) { --i: 4; }
+.card > *:nth-child(6) { --i: 5; }
+.card > *:nth-child(7) { --i: 6; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+.break-title {
+margin: 0;
+font-family: var(--font-serif);
+font-weight: 600;
+font-size: 1.75rem;
+line-height: 1.15;
+}
+
+.break-badge {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+padding: 6px 14px;
+border-radius: 999px;
+background: var(--field);
+border: 1px solid var(--border);
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+color: var(--accent);
+}
+
+#confettiCanvas {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+border-radius: inherit;
+z-index: 2;
+}
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.stat {
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding: 14px 10px;
+border: 1px solid var(--border);
+border-radius: 18px;
+background: rgba(255, 255, 255, 0.08);
+}
+.stat-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.stat strong { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 6b. Tutorial Modal (Clean, clutter-free anime-card scroll reveal) ---------- */
+.tut-modal {
+position: fixed;
+inset: 0;
+z-index: 60;
+display: grid;
+place-items: center;
+padding: 16px;
+font-family: var(--font-tut);
+}
+
+.tut-scrim {
+position: absolute;
+inset: 0;
+background: rgba(0, 0, 0, 0.56);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+animation: tutFade 0.3s var(--ease) both;
+}
+@keyframes tutFade { from { opacity: 0; } to { opacity: 1; } }
+
+.tut-sheet {
+position: relative;
+width: min(560px, 100%);
+max-height: 84dvh;
+overflow-y: auto;
+padding: 24px 22px 26px;
+border-radius: 30px;
+background: color-mix(in srgb, var(--glass) 84%, var(--bg-a));
+border: 1px solid var(--border);
+backdrop-filter: blur(24px);
+-webkit-backdrop-filter: blur(24px);
+box-shadow: 0 24px 60px var(--shadow);
+display: flex;
+flex-direction: column;
+gap: 20px;
+animation: tutPop 0.45s var(--ease) both;
+}
+@keyframes tutPop {
+from { opacity: 0; transform: translateY(24px) scale(0.95); }
+to   { opacity: 1; transform: none; }
+}
+
+.tut-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+position: sticky;
+top: 0;
+z-index: 3;
+padding-bottom: 10px;
+border-bottom: 1px solid var(--border);
+}
+
+.tut-badge-title {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.tut-badge-title i { color: var(--accent); width: 22px; height: 22px; }
+.tut-badge-title h2 {
+margin: 0;
+font-family: var(--font-tut);
+font-weight: 800;
+font-size: 1.45rem;
+letter-spacing: -0.01em;
+}
+
+.tut-stream {
+display: flex;
+flex-direction: column;
+gap: 22px;
+}
+
+/* Clutter-free scroll-reveal blocks (no heavy boxes, clean divider & pop-in) */
+.tut-step {
+padding-bottom: 18px;
+border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+opacity: 0;
+transform: translateY(22px) scale(0.97);
+transition: opacity 0.55s var(--ease), transform 0.6s var(--ease);
+}
+.tut-step:last-child { border-bottom: 0; padding-bottom: 4px; }
+.tut-step.is-revealed {
+opacity: 1;
+transform: none;
+}
+
+.tut-step-head {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 10px;
+}
+
+.tut-num {
+display: inline-grid;
+place-items: center;
+min-width: 30px;
+height: 26px;
+padding: 0 8px;
+border-radius: 999px;
+background: var(--accent);
+color: var(--accent-ink);
+font-size: 0.78rem;
+font-weight: 800;
+letter-spacing: 0.04em;
+}
+
+.tut-step-head h3 {
+margin: 0;
+font-size: 1.08rem;
+font-weight: 800;
+color: var(--text);
+}
+
+.tut-points {
+list-style: none;
+margin: 0;
+padding: 0 0 0 6px;
+display: flex;
+flex-direction: column;
+gap: 9px;
+font-size: 0.93rem;
+line-height: 1.55;
+color: var(--muted);
+}
+
+.tut-points li {
+position: relative;
+padding-left: 14px;
+}
+.tut-points li::before {
+content: '';
+position: absolute;
+left: 0;
+top: 0.62em;
+width: 5px;
+height: 5px;
+border-radius: 50%;
+background: var(--accent);
+}
+
+.tut-tag {
+display: inline-block;
+font-weight: 700;
+color: var(--text);
+margin-right: 4px;
+}
+
+.tut-points code {
+padding: 1px 6px;
+border-radius: 6px;
+background: var(--field);
+border: 1px solid var(--border);
+color: var(--accent);
+font-weight: 700;
+font-size: 0.85em;
+}
+
+/* ---------- 7. Timer dial ---------- */
+.dial { position: relative; width: min(76vw, 300px); aspect-ratio: 1; }
+.ring { width: 100%; height: 100%; overflow: visible; }
+.ring circle { fill: none; }
+
+.ring-track { stroke: var(--border); stroke-width: 6; }
+.ring-prog {
+stroke: var(--accent);
+stroke-width: 6;
+stroke-linecap: round;
+stroke-dasharray: 703.72;
+stroke-dashoffset: 0;
+transition: stroke-dashoffset 0.25s linear;
+filter: drop-shadow(0 0 calc(7px * var(--deco)) var(--accent));
+}
+.ring-outer { stroke: var(--accent); stroke-width: 0.75; opacity: calc(var(--deco) * 0.7); }
+.ring-ticks { stroke: var(--muted); stroke-width: 5; stroke-dasharray: 1.4 11.585; opacity: calc(var(--deco) * 0.55); }
+
+/* Roman numerals (Velvet Rose + Cream Skyfall): centred on their spot on the dial and tinted to the theme */
+[data-theme="rose"] .ring-roman text,
+[data-theme="cream"] .ring-roman text {
+text-anchor: middle;
+dominant-baseline: central;
+font-family: var(--font-serif);
+font-size: 13px;
+font-weight: 700;
+fill: var(--text);
+opacity: 0.82;
+}
+/* pulled slightly inward so the wide ones (III, IIII, VIII, IX) clear the ring */
+[data-theme="rose"] .ring-roman text:nth-child(1), [data-theme="cream"] .ring-roman text:nth-child(1) { transform: translate(0.00px, 5.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(2), [data-theme="cream"] .ring-roman text:nth-child(2) { transform: translate(-2.50px, 4.33px); }
+[data-theme="rose"] .ring-roman text:nth-child(3), [data-theme="cream"] .ring-roman text:nth-child(3) { transform: translate(-5.20px, 3.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(4), [data-theme="cream"] .ring-roman text:nth-child(4) { transform: translate(-9.00px, 0.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(5), [data-theme="cream"] .ring-roman text:nth-child(5) { transform: translate(-6.93px, -4.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(6), [data-theme="cream"] .ring-roman text:nth-child(6) { transform: translate(-2.50px, -4.33px); }
+[data-theme="rose"] .ring-roman text:nth-child(7), [data-theme="cream"] .ring-roman text:nth-child(7) { transform: translate(0.00px, -5.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(8), [data-theme="cream"] .ring-roman text:nth-child(8) { transform: translate(2.50px, -4.33px); }
+[data-theme="rose"] .ring-roman text:nth-child(9), [data-theme="cream"] .ring-roman text:nth-child(9) { transform: translate(6.93px, -4.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(10), [data-theme="cream"] .ring-roman text:nth-child(10) { transform: translate(9.00px, 0.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(11), [data-theme="cream"] .ring-roman text:nth-child(11) { transform: translate(5.20px, 3.00px); }
+[data-theme="rose"] .ring-roman text:nth-child(12), [data-theme="cream"] .ring-roman text:nth-child(12) { transform: translate(2.50px, 4.33px); }
+
+.dial-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.time {
+font-size: clamp(2.8rem, 15vw, 3.9rem);
+font-weight: 600;
+letter-spacing: -0.02em;
+font-variant-numeric: tabular-nums;
+font-feature-settings: 'tnum';
+line-height: 1;
+}
+.caption { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+
+.hydration {
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+padding: 10px 10px 10px 16px;
+border: 1px solid var(--border);
+border-radius: 20px;
+background: rgba(255, 255, 255, 0.08);
+}
+.hydration .water-text { flex: 1; text-align: left; font-size: 0.9rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hydration i { color: var(--accent); }
+
+/* ---------- 8. Settings + dock ---------- */
+.divider { height: 1px; background: var(--border); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.row-title { font-weight: 600; margin-bottom: 3px; }
+
+.sound-list { display: flex; flex-direction: column; gap: 10px; }
+.sound { display: flex; gap: 8px; }
+.sound-select {
+flex: 1;
+display: flex;
+align-items: center;
+gap: 10px;
+height: 52px;
+padding: 0 16px;
+border: 1px solid var(--border);
+border-radius: 16px;
+background: rgba(255, 255, 255, 0.07);
+font-weight: 500;
+text-align: left;
+transition: background var(--t), border-color var(--t);
+}
+.sound-select .check { margin-left: auto; opacity: 0; color: var(--accent); }
+.sound-select[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.sound-select[aria-checked="true"] .check { opacity: 1; }
+.sound-preview {
+width: 52px;
+height: 52px;
+display: grid;
+place-items: center;
+border: 1px solid var(--border);
+border-radius: 16px;
+background: rgba(255, 255, 255, 0.1);
+transition: transform var(--t), background var(--t);
+}
+.sound-preview:active { transform: scale(0.94); }
+.sound-preview.playing { background: var(--accent); color: var(--accent-ink); }
+
+.switch {
+position: relative;
+width: 52px;
+height: 30px;
+padding: 0;
+border: 1px solid var(--border);
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.1);
+transition: background var(--t);
+flex: none;
+}
+.switch span {
+position: absolute;
+top: 3px;
+left: 3px;
+width: 22px;
+height: 22px;
+border-radius: 50%;
+background: var(--text);
+transition: transform var(--t);
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] span { transform: translateX(22px); background: var(--accent-ink); }
+
+.dock {
+position: fixed;
+left: 50%;
+bottom: calc(14px + env(safe-area-inset-bottom));
+z-index: 20;
+display: flex;
+gap: 4px;
+padding: 6px;
+background: var(--glass);
+border: 1px solid var(--border);
+border-radius: 999px;
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+box-shadow: 0 14px 40px var(--shadow);
+transform: translateX(-50%);
+transition: transform var(--t), opacity var(--t);
+}
+.dock.is-hidden { transform: translate(-50%, 160%); opacity: 0; pointer-events: none; }
+
+.dock-btn {
+position: relative;
+z-index: 1;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+height: 46px;
+padding: 0 16px;
+background: none;
+border: 0;
+border-radius: 999px;
+font-size: 0.85rem;
+font-weight: 600;
+color: var(--muted);
+transition: color var(--t), transform var(--t);
+}
+.dock-btn:active { transform: scale(0.96); }
+.dock-btn.is-active { color: var(--accent-ink); }
+
+.dock-pill {
+position: absolute;
+top: 6px;
+bottom: 6px;
+left: 0;
+width: 0;
+z-index: 0;
+border-radius: 999px;
+background: var(--accent);
+box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 40%, transparent);
+pointer-events: none;
+transition: transform 0.45s var(--ease), width 0.45s var(--ease);
+}
+
+/* ---------- 9. Theme scenes inside the timer dial ---------- */
+.scene { display: none; overflow: visible; }
+
+/* Midnight Hourglass */
+[data-theme="midnight"] .scene-hourglass {
+display: block;
+height: 84px;
+width: auto;
+margin-bottom: 2px;
+filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.glass { fill: color-mix(in srgb, var(--accent) 7%, transparent); stroke: var(--accent); stroke-width: 1.2; stroke-opacity: 0.85; }
+.glass-cap { stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+.sand { fill: var(--accent); opacity: 0.85; transition: transform 0.25s linear; }
+.sand-stream {
+stroke: var(--accent);
+stroke-width: 1.4;
+stroke-dasharray: 2 5;
+transition: opacity 0.25s linear;
+animation: sandfall 0.5s linear infinite;
+}
+@keyframes sandfall { to { stroke-dashoffset: -7; } }
+
+/* Velvet Rose blooming emblem */
+[data-theme="rose"] .scene-rose {
+display: block;
+width: 54px;
+height: 54px;
+margin-bottom: 2px;
+filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.rose-petal {
+fill: color-mix(in srgb, var(--accent) 26%, transparent);
+stroke: var(--accent);
+stroke-width: 1.3;
+transition: transform 0.4s var(--ease);
+}
+#roseBloom { transition: transform 0.3s linear; }
+
+/* Cream Skyfall drifting cloud & sun */
+[data-theme="cream"] .scene-sky {
+display: block;
+width: 78px;
+height: 40px;
+margin-bottom: 2px;
+}
+.sky-cloud {
+fill: rgba(255, 255, 255, 0.85);
+stroke: var(--accent);
+stroke-width: 1.2;
+}
+#skySun { transition: transform 0.3s linear; }
+
+/* Candlelight Amber */
+[data-theme="amber"] .dial { width: 100%; aspect-ratio: auto; }
+[data-theme="amber"] .ring { display: none; }
+[data-theme="amber"] .dial-center { position: static; padding-top: 4px; }
+[data-theme="amber"] .scene-candle { display: block; width: min(60vw, 240px); height: auto; margin-top: 8px; }
+
+.candle-move { transition: transform 0.25s linear; }
+.flame {
+transform-box: fill-box;
+transform-origin: 50% 100%;
+animation: flicker 2.4s ease-in-out infinite alternate;
+transition: opacity 0.3s linear;
+}
+@keyframes flicker {
+0%   { transform: scale(1, 1) rotate(-1deg); }
+35%  { transform: scale(0.96, 1.06) rotate(1.2deg); }
+70%  { transform: scale(1.03, 0.95) rotate(-0.6deg); }
+100% { transform: scale(0.98, 1.04) rotate(0.8deg); }
+}
+
+.dial[data-running="false"] .flame { opacity: 0.4; }
+.dial[data-running="false"] .sand-stream { opacity: 0; }
+
+body.no-motion .flame,
+body.no-motion .sand-stream { animation: none; }
+
+/* ---------- 10. Home screen ---------- */
+[data-theme="rose"]     { --title-grad: linear-gradient(100deg, #FFD6E0, #FF8FAB, #CC5671, #FFB88C, #FFD6E0); }
+[data-theme="amber"]    { --title-grad: linear-gradient(100deg, #FED7B8, #F2B15C, #FF8A5C, #E8A260, #FED7B8); }
+[data-theme="midnight"] { --title-grad: linear-gradient(100deg, #9BE4FF, #38BDF8, #7C9CFF, #C084FC, #9BE4FF); }
+[data-theme="cream"]    { --title-grad: linear-gradient(100deg, #2F3E66, #7B4FA0, #C04870, #E08A5A, #2F3E66); }
+
+.card.hero {
+align-items: center;
+text-align: center;
+gap: 20px;
+padding: 34px 24px 26px;
+background: color-mix(in srgb, var(--glass) 62%, transparent);
+}
+
+.hero-title {
+margin: 0;
+padding-bottom: 0.1em;
+font-family: var(--font-serif);
+font-weight: 700;
+font-size: clamp(2.7rem, 12.5vw, 3.7rem);
+line-height: 1.02;
+background: var(--title-grad);
+background-size: 220% 100%;
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+color: transparent;
+animation: gradShift 9s ease-in-out infinite alternate;
+}
+@keyframes gradShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* Cream Skyfall: the other headings get the same flowing colour as the home title (they were plain dark text).
+   A deeper palette than the home title keeps the small text readable on the pastel photo. */
+[data-theme="cream"] .brand,
+[data-theme="cream"] .serif-title,
+[data-theme="cream"] .break-title {
+background: linear-gradient(100deg, #26355E, #6A3F9A, #B8386A, #D9703F, #26355E);
+background-size: 220% 100%;
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+color: transparent;
+filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)) drop-shadow(0 4px 10px rgba(92, 112, 164, 0.28));
+animation: gradShift 9s ease-in-out infinite alternate;
+}
+[data-theme="cream"] .brand,
+[data-theme="cream"] .serif-title { font-weight: 700; }
+[data-theme="cream"] body.no-motion .brand,
+[data-theme="cream"] body.no-motion .serif-title,
+[data-theme="cream"] body.no-motion .break-title { animation: none; }
+body.no-motion .hero-title { animation: none; }
+
+.hero-copy { margin: 0; max-width: 46ch; color: var(--muted); font-size: 0.97rem; line-height: 1.7; }
+.perks-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.perks { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.perks li {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 13px 16px;
+border: 1px solid var(--border);
+border-radius: 18px;
+background: rgba(255, 255, 255, 0.08);
+text-align: left;
+font-size: 0.92rem;
+font-weight: 500;
+}
+.perks li i { color: var(--accent); }
+
+/* ---------- 11. Responsive breakpoints & Reduced motion ---------- */
+@media (hover: hover) {
+.btn:hover { filter: brightness(1.08); }
+.btn.soft:hover, .btn.ghost:hover { background: rgba(255, 255, 255, 0.18); }
+.chip:hover, .sound-preview:hover { background: rgba(255, 255, 255, 0.16); }
+.sound-select:hover { background: rgba(255, 255, 255, 0.14); }
+.dock-btn:not(.is-active):hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+}
+
+@media (min-width: 600px) {
+.app { max-width: 620px; }
+.brand { font-size: 2rem; }
+}
+
+@media (min-width: 900px) {
+.app { max-width: 1040px; padding-left: 32px; padding-right: 32px; padding-top: calc(env(safe-area-inset-top) + 28px); }
+.brand { font-size: 2.3rem; }
+.stage { padding-top: 2vh; }
+.card { padding: 32px; border-radius: 32px; }
+.dock-btn { padding: 0 20px; }
+
+.orb-1 { width: 520px; height: 520px; }
+.orb-2 { width: 560px; height: 560px; }
+.orb-3 { width: 360px; height: 360px; }
+
+[data-screen="home"] .card { max-width: 720px; margin: 2vh auto 0; width: 100%; padding: 44px 40px 36px; }
+.hero-title { font-size: 4.6rem; }
+.hero-copy { font-size: 1.05rem; }
+.perks { flex-direction: row; }
+.perks li { flex: 1; }
+
+[data-screen="start"] .card {
+display: grid;
+grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+column-gap: 40px;
+row-gap: 18px;
+align-items: center;
+}
+[data-screen="start"] .frame { grid-column: 1; grid-row: 1 / span 2; }
+[data-screen="start"] .field-row { grid-column: 2; grid-row: 1; align-self: end; grid-template-columns: 1fr; }
+[data-screen="start"] .btn.wide { grid-column: 2; grid-row: 2; align-self: start; }
+
+[data-screen="active"] .card {
+display: grid;
+grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+column-gap: 48px;
+row-gap: 14px;
+align-items: center;
+justify-items: stretch;
+}
+[data-screen="active"] .dial { grid-column: 1; grid-row: 1 / span 3; justify-self: center; width: min(34vw, 360px); }
+[data-theme="amber"] [data-screen="active"] .dial { width: 100%; max-width: 380px; }
+[data-screen="active"] .controls { grid-column: 2; grid-row: 1; align-self: end; }
+[data-screen="active"] .btn.wide { grid-column: 2; grid-row: 2; }
+[data-screen="active"] .hydration { grid-column: 2; grid-row: 3; align-self: start; }
+.time { font-size: 4.4rem; }
+[data-theme="midnight"] .scene-hourglass { height: 104px; }
+[data-theme="amber"] .scene-candle { width: 260px; }
+
+[data-screen="break"] .card,
+[data-screen="bye"] .card { max-width: 560px; margin: 0 auto; width: 100%; }
+[data-screen="settings"] .card { max-width: 640px; margin: 0 auto; width: 100%; }
+}
+
+/* The ONLY reduced-motion block (style.css and fx.css both rely on it) */
+@media (prefers-reduced-motion: reduce) {
+.orb, .bg-photo, .bg-fx, .hero-title, .flame, .sand-stream,
+[data-theme="cream"] .brand, [data-theme="cream"] .serif-title, [data-theme="cream"] .break-title { animation: none; }
+.dock-pill { transition: none; }
+.bg-photo { translate: none; transition: none; }
+.tut-step { opacity: 1; transform: none; transition: none; }
+
+/* Pages swap with a quick fade instead of gliding */
+.screen,
+.screen.is-active { translate: none; transition: visibility 0s; }
+.screen > .card,
+.screen.is-active > .card { transform: none; filter: none; transition: opacity 0.2s linear; }
+.screen.is-active > .card > * { animation: none; }
+
+/* fx.css effects: show everything, no motion */
+.fx-item { opacity: 1; translate: none; transition: none; }
+.fx-lit::after { animation: none; }
+.ambient .orb { translate: none; transition: none; }
+.fx-nav-scrim, .fx-nav-panel { transition: opacity 0.2s linear; }
+.fx-nav-panel, .fx-nav.open .fx-nav-panel { translate: 0 -50%; }
+}

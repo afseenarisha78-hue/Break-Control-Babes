@@ -1,0 +1,8 @@
+# Local-only stuff that should NOT go on GitHub
+.venv/
+.idea/
+theme/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
