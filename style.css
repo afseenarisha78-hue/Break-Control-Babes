@@ -1142,6 +1142,20 @@ justify-items: stretch;
 @media (max-width: 599px) {
   [data-screen="break"] .frame img { max-height: clamp(110px, calc(100dvh - 480px), 44dvh); }
   [data-screen="start"] .frame img { max-height: clamp(110px, calc(100dvh - 500px), 44dvh); }
-  .dial { width: min(76vw, 300px, max(190px, calc(100dvh - 455px))); }
-  [data-theme="amber"] .scene-candle { width: clamp(118px, calc((100dvh - 545px) * 0.8), min(60vw, 240px)); }
+  .dial { width: min(76vw, 300px, max(150px, calc(100dvh - 455px))); }
+  [data-theme="amber"] .scene-candle { width: clamp(96px, calc((100dvh - 545px) * 0.8), min(60vw, 240px)); }
+}
+
+/* ---------- Same idea for tablets and desktop: never let a screen grow taller than the window ----------
+   (a page that overflows only a little makes the Home / Studio / Audio bar cover the last button,
+   and scrolling to reach it flips the page instead) */
+[data-screen="bye"] .frame img { max-height: clamp(110px, calc(100dvh - 505px), 44dvh); }
+@media (min-width: 600px) {
+  [data-screen="break"] .frame img { max-height: clamp(110px, calc(100dvh - 480px), 44dvh); }
+  .dial { width: min(76vw, 300px, max(150px, calc(100dvh - 440px))); }
+  [data-theme="amber"] .scene-candle { width: clamp(96px, calc((100dvh - 390px) * 0.8), min(60vw, 240px)); }
+}
+@media (min-width: 900px) {
+  [data-theme="amber"] .scene-candle { width: clamp(96px, calc((100dvh - 390px) * 0.8), 260px); }
+  [data-screen="active"] .dial { width: min(34vw, 360px, max(150px, calc(100dvh - 285px))); }
 }
