@@ -1,10 +1,10 @@
-# Break Control Babes 💧
+# Break Control Babes 
 
 A gentle break and hydration timer for people who get so absorbed in their work that they forget to look up.
 Set it once, and it keeps nudging you to rest until you end your session. No setting a timer again and again.
 
-**Live app:** https://YOUR-USERNAME.github.io/break-control-babes/
-*(replace this with your own link once GitHub Pages is on)*
+**Live app:** [https://YOUR-USERNAME.github.io/break-control-babes/](https://afseenarisha78-hue.github.io/Break-Control-Babes/)
+
 
 ---
 
@@ -120,6 +120,4 @@ Fonts from Google Fonts (Cormorant Garamond, Plus Jakarta Sans, Nunito) and icon
 - **Coding help:** Claude by Anthropic
 - Animations and sounds in `assets/` belong to their original creators.
 
----
 
-*Take the break. Drink the water. 💧*
