@@ -3,7 +3,7 @@
 A gentle break and hydration timer for people who get so absorbed in their work that they forget to look up.
 Set it once, and it keeps nudging you to rest until you end your session. No setting a timer again and again.
 
-**Live app:** https://afseenarisha78-hue.github.io/break-control-babes/
+**Live app:** [https://afseenarisha78-hue.github.io/Break-Control-Babes/](https://afseenarisha78-hue.github.io/Break-Control-Babes/)
 
 
 ---
@@ -42,8 +42,8 @@ Then tap **Start Session**.
 - **End Session** wraps everything up and shows your focus time and water logged.
 
 ### 3. Breaks
-- When the interval ends, your break sound plays on a loop for up to 30 seconds.
-- If the app is in the background, you also get a notification.
+- When the interval ends, your break sound plays on a loop for up to 30 seconds and your phone vibrates.
+- If you are in another app, you also get a notification with two buttons: **End break** and **End session**. Tap a button right from the notification, no need to open the app.
 - With a **break duration**, a gentle chime plays when the time is up and the next focus interval starts by itself.
 - With **no duration**, the break stays open until you tap **End Break**.
 
@@ -71,7 +71,7 @@ Shortcuts stay quiet while you are typing in a field.
 |---|---|
 | **Candlelight Amber** | A candle that burns down as your interval runs, with drifting dust and golden glitter |
 | **Velvet Rose** | Red-velvet dusk with string lights that switch on and off |
-| **Midnight Hourglass** | An hourglass that drains as you focus, with glowing blue jar lights and fireflies |
+| **Midnight Hourglass** | A big, clean hourglass that drains as you focus (no clock ring), with glowing blue jar lights and fireflies |
 | **Cream Skyfall** | A pastel sakura street with petals drifting down |
 
 ## Extras
@@ -87,6 +87,13 @@ Shortcuts stay quiet while you are typing in a field.
 - **Android / Chrome:** open the live link and tap **Install app** (or menu → *Add to Home screen*).
 - **iPhone / iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
 - **Computer:** in Chrome or Edge, click the install icon in the address bar.
+
+## Getting alerts while you use other apps (Android)
+
+- While a session is running you will see a small **"Focus session running"** media notification. That is normal. A near-silent sound plays in the background so Android does not put the app to sleep, which is what lets the break alert reach you in other apps.
+- Please allow notifications for the app when asked.
+- If alerts arrive late or not at all, set the app's battery usage to **Unrestricted** in your phone's settings (some phones are strict about background apps).
+- On iPhone, web apps cannot vibrate and background alerts are limited.
 
 ## Run it on your own computer
 
@@ -105,7 +112,7 @@ index.html      the page structure
 style.css       themes, glass look, animations
 script.js       timer, sounds, themes, tutorial, particles
 fx.js / fx.css  extra motion: page gliding, tilt, glowing borders
-sw.js           service worker for offline use
+sw.js           service worker for offline use and notification buttons
 manifest.json   lets the app be installed
 assets/         backgrounds, GIFs and sounds
 icons/          app icons
