@@ -7,6 +7,8 @@
    4. Screens + dock
    5. Sounds (alarm, preview, applause)
    6. Wake lock
+   6c. Keep-alive (break alert while you are in other apps)
+   6b. Break notifications
    7. Timer / session logic
    8. Ambient particles (a different look for each theme)
    8b. Tutorial modal + keyboard shortcuts
@@ -331,6 +333,41 @@ function releaseWake() {
   wakeLock = null;
 }
 
+/* ---------- 6c. Keep-alive: lets the break alert fire while you are in other apps ----------
+   Android freezes a web page once you leave it, so the timer can never ring. Playing a
+   near-silent looping sound tells the phone the app is "playing media", so it keeps running. */
+const keepAlive = new Audio();
+keepAlive.loop = true;
+let keepAliveUrl = null;
+
+function makeQuietWavUrl() {
+  const rate = 8000, n = rate;
+  const buf = new ArrayBuffer(44 + n);
+  const v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  str(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, i % 80 < 40 ? 127 : 129); // far too quiet to hear
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+
+function startKeepAlive() {
+  try {
+    if (!keepAliveUrl) { keepAliveUrl = makeQuietWavUrl(); keepAlive.src = keepAliveUrl; }
+    const p = keepAlive.play();
+    if (p && p.catch) p.catch(() => {});
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Focus session running', artist: APP_TITLE });
+      // Stops a tap on the media notification's pause button from switching the keep-alive off
+      navigator.mediaSession.setActionHandler('pause', () => { keepAlive.play().catch(() => {}); });
+    }
+  } catch (e) { /* ignore */ }
+}
+function stopKeepAlive() { try { keepAlive.pause(); } catch (e) { /* ignore */ } }
+
 // The browser drops the wake lock when you leave the tab, so ask again on return
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
@@ -390,6 +427,7 @@ async function showBreakNotification() {
     badge: 'icons/icon-192.png',
     tag: NOTIFY_TAG,
     renotify: true,
+    requireInteraction: true,
     vibrate: [300, 150, 300]
   };
   try {
@@ -478,6 +516,7 @@ function startInterval() {
 
 function startSession() {
   unlockAudio();
+  startKeepAlive();
   stopPreview();
 
   if (notifyOn) askNotifyPermission(); // asks once, right after the tap
@@ -552,10 +591,12 @@ function togglePause() {
   if (S.running) {
     S.remaining = Math.max(0, (S.endAt - Date.now()) / 1000);
     S.running = false;
+    stopKeepAlive();
     setBtn(pauseBtn, 'play', 'Resume');
   } else {
     S.endAt = Date.now() + S.remaining * 1000;
     S.running = true;
+    startKeepAlive();
     setBtn(pauseBtn, 'pause', 'Pause');
   }
   renderTimer();
@@ -567,6 +608,7 @@ function resetInterval() {
   S.remaining = S.curLen;
   S.endAt = Date.now() + S.curLen * 1000;
   S.running = true;
+  startKeepAlive();
   setBtn(pauseBtn, 'pause', 'Pause');
   renderTimer();
 }
@@ -584,6 +626,7 @@ function finishSession() {
   S.running = false;
   stopAlarm();
   releaseWake();
+  stopKeepAlive();
   document.title = APP_TITLE;
 
   clearBreakNotification();
