@@ -384,6 +384,12 @@ document.addEventListener('visibilitychange', () => {
 const notifyToggle = $('#notifyToggle');
 const notifyHint   = $('#notifyHint');
 const NOTIFY_TAG   = 'bcb-break';
+// Buzz 500 ms, pause 250 ms, repeated to last as long as the alarm (30 s).
+// This is how the phone vibrates while the app is in the background.
+const BREAK_VIBRATION = Array.from(
+  { length: Math.floor(ALARM_MAX_MS / 750) },
+  () => [500, 250]
+).flat();
 let notifyOn = store.get('notify', true);
 
 const notifySupported = () => 'Notification' in window;
@@ -428,7 +434,8 @@ async function showBreakNotification() {
     tag: NOTIFY_TAG,
     renotify: true,
     requireInteraction: true,
-    vibrate: [300, 150, 300],
+    silent: false,
+    vibrate: BREAK_VIBRATION,
     actions: [
       { action: 'end-break',   title: 'End break' },
       { action: 'end-session', title: 'End session' }
