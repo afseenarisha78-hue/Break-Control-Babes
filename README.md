@@ -1,9 +1,16 @@
+
 # Break Control Babes 💧
 
 A gentle break and hydration timer for people who get so absorbed in their work that they forget to look up.
 Set it once, and it keeps nudging you to rest until you end your session. No setting a timer again and again.
 
 **Live app:** [https://afseenarisha78-hue.github.io/Break-Control-Babes/](https://afseenarisha78-hue.github.io/Break-Control-Babes/)
+<img width="1917" height="850" alt="Screenshot 2026-11-30 115305" src="https://github.com/user-attachments/assets/0770854f-8d52-4cf8-be5f-6f86ef4b0324" />
+<img width="1917" height="857" alt="Screenshot 2026-11-30 115236" src="https://github.com/user-attachments/assets/c20cb68a-6bcd-42a2-b4cd-43faa3181e32" />
+<img width="1895" height="855" alt="Screenshot 2026-11-29 231100" src="https://github.com/user-attachments/assets/d2174a7f-9780-4232-8195-49ef7a453954" />
+<img width="1917" height="865" alt="Screenshot 2026-11-30 115222" src="https://github.com/user-attachments/assets/c0dd6337-280f-4de4-854f-ef5abfa259ed" />
+<img width="1917" height="866" alt="Screenshot 2026-11-30 115252" src="https://github.com/user-attachments/assets/c7bd64ab-ec4a-462f-b9ef-e2a9fca777b2" />
+<img width="1917" height="863" alt="Screenshot 2026-11-30 115317" src="https://github.com/user-attachments/assets/e6e4e3e8-bafc-4290-a1ae-e716694355cd" />
 
 
 ---
