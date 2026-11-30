@@ -4,7 +4,7 @@
    opens and plays sounds without internet after the first visit.
    If you change any file later, bump CACHE_NAME (v1 -> v2).
    ========================================================== */
-const CACHE_NAME = 'bcb-v19';
+const CACHE_NAME = 'bcb-v20';
 
 const PRECACHE = [
   './',
@@ -30,11 +30,18 @@ const PRECACHE = [
   'https://unpkg.com/lucide@latest/dist/umd/lucide.min.js'
 ];
 
-// Tapping a break notification brings the app to the front
+// Tapping a break notification brings the app to the front.
+// Its buttons (End break / End session) work from the notification itself: the app stays in
+// the background and is only told what to do.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const action = event.action; // empty when the notification body was tapped
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (action) {
+        if (list.length) { list.forEach((c) => c.postMessage({ type: 'bcb-action', action })); return; }
+        return self.clients.openWindow('./');
+      }
       for (const client of list) {
         if ('focus' in client) return client.focus();
       }

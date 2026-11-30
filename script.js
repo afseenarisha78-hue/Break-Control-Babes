@@ -428,7 +428,11 @@ async function showBreakNotification() {
     tag: NOTIFY_TAG,
     renotify: true,
     requireInteraction: true,
-    vibrate: [300, 150, 300]
+    vibrate: [300, 150, 300],
+    actions: [
+      { action: 'end-break',   title: 'End break' },
+      { action: 'end-session', title: 'End session' }
+    ]
   };
   try {
     if ('serviceWorker' in navigator) {
@@ -437,6 +441,16 @@ async function showBreakNotification() {
     }
     new Notification(APP_TITLE, options); // fallback for desktop / no service worker
   } catch (e) { /* ignore */ }
+}
+
+// Buttons on the notification arrive here (sent by sw.js), so they work without opening the app
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type !== 'bcb-action') return;
+    if (d.action === 'end-break' && S.phase === 'break') endBreak();
+    else if (d.action === 'end-session' && (S.phase === 'break' || S.phase === 'focus')) endSession();
+  });
 }
 
 async function clearBreakNotification() {
@@ -636,7 +650,7 @@ function finishSession() {
 
   applause.loop = false;
   applause.currentTime = 0;
-  applause.play().catch(() => {});
+  if (document.visibilityState === 'visible') applause.play().catch(() => {}); // quiet when ended from the notification
   celebrate();
 }
 
